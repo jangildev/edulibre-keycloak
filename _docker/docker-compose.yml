@@ -1,0 +1,38 @@
+services:
+    edulibre-keycloak-db:
+        container_name: edulibre-keycloak-db
+        image: postgres:latest
+        ports:
+            - 6432:5432
+        volumes:
+            - ./pg-data:/var/lib/postgresql
+            - ./pg-init:/docker-entrypoint-initdb.d
+        environment:
+            - POSTGRES_DB=${KC_DB_NAME}
+            - POSTGRES_USER=${KC_DB_USER}
+            - POSTGRES_PASSWORD=${KC_DB_PASSWORD}
+
+    edulibre-keycloak:
+        container_name: edulibre-keycloak
+        image: keycloak/keycloak:latest
+        depends_on:
+            - edulibre-keycloak-db
+        ports:
+            - 9000:8080
+        user: "1000:1000"
+        environment:
+            - KC_DB=postgres
+            - KC_DB_URL_HOST=edulibre-keycloak-db
+            - KC_DB_URL_PORT=5432
+            - KC_DB_URL_DATABASE=${KC_DB_NAME}
+            - KC_DB_USERNAME=${KC_DB_USER}
+            - KC_DB_PASSWORD=${KC_DB_PASSWORD}
+            - KC_BOOTSTRAP_ADMIN_USERNAME=keycloak
+            - KC_BOOTSTRAP_ADMIN_PASSWORD=keycloak
+            - REALM=edulibre
+            - ADMIN_USERNAME=${KC_USERNAME}
+            - ADMIN_PASSWORD=${KC_PASSWORD}
+        volumes:
+            - ./realm-export:/opt/keycloak/data/import
+            - ./kc-data:/data
+        entrypoint: ["/data/startup.sh"]
