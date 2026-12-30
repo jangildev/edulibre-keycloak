@@ -1,2 +1,3 @@
 _docker/.env
-_docker/pg_data
+_docker/pg-data
+_docker/kc-data/initialized
